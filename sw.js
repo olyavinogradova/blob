@@ -1,7 +1,8 @@
 // Blob service worker: offline support with a versioned cache.
 // Bump CACHE_VERSION to ship an update (the file change itself triggers the SW update).
-var CACHE_VERSION = 'v6';
-var CACHE = 'blob-cache-' + CACHE_VERSION;
+var CACHE_VERSION = 'v7';
+var CACHE_PREFIX = 'blob-cache-';
+var CACHE = CACHE_PREFIX + CACHE_VERSION;
 var CORE = ['./', './index.html', './manifest.json', './favicon.png'];
 var OPTIONAL = ['./icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
@@ -21,7 +22,7 @@ self.addEventListener('activate', function (event) {
   event.waitUntil((async function () {
     var keys = await caches.keys();
     await Promise.all(keys.map(function (key) {
-      if (key !== CACHE) return caches.delete(key);
+      if (key.startsWith(CACHE_PREFIX) && key !== CACHE) return caches.delete(key);
     }));
     await self.clients.claim();
   })());

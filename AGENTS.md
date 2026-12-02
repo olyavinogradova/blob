@@ -23,10 +23,18 @@ Key mechanisms inside `index.html`:
   - Eraser = `destination-out` (true erase to background, never white paint).
   - Strokes smoothed with quadratic midpoints; first
   active pointer only; `setPointerCapture` for reliable drag tracking.
-- **Shape generator** (`newBlob()`): picks one of four families — classic
-wobble / stretch+tilt / crescent / hook — each with sub-species;
+- **Shape generator** (`newBlob()`): picks from classic wobble, stretch,
+crescent, hook, and twelve tuned rounded profiles.
 `rollShape()` builds the recipe and its perceptual signature, `pickShape()`
 enforces the 5-shape memory rule (details in design decision 1).
+- **Word prompts**: **А** reveals or hides one Russian word per scene, selected
+from a pool suited to the shape. The word is shown in a separate row above
+the canvas and omitted from saved artwork. The existing bitmap is fitted
+without cropping while the row is visible. The onboarding bubble is hidden
+temporarily and New Blob clears the word.
+- **Local statistics**: grouped free-draw counts and whole active seconds
+are kept in browser storage by recipe. The word button excludes a round from
+the study. `?stats=1` enables manual JSON export. No measurements are sent.
 - **Sizing**: the canvas fills the flex space next to the toolbar. On touch
 devices in landscape, the actions are on the left and the toolbar is on the
 right. `sizeNewScene()` measures the canvas box × `devicePixelRatio` (capped
@@ -71,7 +79,8 @@ cached best-effort. All paths relative — works under the Pages `/blob/` subpat
 
    NO outline/stroke around the figure (filled silhouettes only — the hook
      family is a thick *filled* stroke, not a contour). The silhouette comes
-     from one of four randomly picked "families" (weights 40/20/20/20), all
+   from one of five randomly picked families (classic/stretch/crescent/hook/
+   tuned profiles, weights 20/10/15/15/40), all
      solid-fill and corner-free (user request 2026-11-23: more variation, incl.
      C and J shapes):
    - *classic* — radius modulated by 2–3 random sine harmonics (k 1–5; a k=1
@@ -89,6 +98,9 @@ cached best-effort. All paths relative — works under the Pages `/blob/` subpat
     2026-11-23 after user feedback that J's looked alike): *j* (curl at the
     bottom), *cane* (curl at the top), *snake* (S-curve, fat middle,
     tapered ends).
+   - *profile* — twelve rounded silhouettes with distinct features such as
+     uneven wings, a notch, or a curved neck. Small variations in radius,
+     angle, and reflection use the same recipe signature.
      Plus ~30% chance of a small detached puff (all families). Goal:
      variative, imagination-sparking.
      **Shape memory (user rule, 2026-11-23)**: the last 5 generated shapes are
@@ -119,7 +131,7 @@ cached best-effort. All paths relative — works under the Pages `/blob/` subpat
 4. **Icon-only buttons** in the toolbar (no "Brush"/"Eraser" words), long size
 
    slider, separate remembered sizes per tool (defaults 8 / 28).
-5. **Top-right buttons**: Undo ↶, New blob ✦ (sparkle), Screenshot 📷 — in that
+5. **Top-right buttons**: Word А, Undo ↶, New blob ✦ (sparkle), Screenshot 📷 — in that
 
    order. There is deliberately NO Clear button (screenshot replaced it; New blob
      covers fresh starts).

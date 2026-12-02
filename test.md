@@ -26,6 +26,15 @@ and one landscape viewport.
   reload offline and draw. If the cache version changes, verify an existing
   browser profile gets the new build after reopening online and can then load
   that build offline.
+- [ ] **Word prompts.** At 320 px and iPhone 15 width, show and hide
+  `ве-ло-си-пед` without changing the canvas bitmap or Undo history.
+  Verify the word sits above the canvas in portrait and landscape, is absent
+  from saved artwork, and clears on New Blob. Check that the onboarding
+  bubble is suppressed only while a word is visible.
+- [ ] **Shapes and local statistics.** Sample all twelve tuned profiles and
+  check the five-shape history. Verify a skipped round and a drawing round
+  appear in the export, while prompted rounds are excluded. Check that idle
+  time is excluded and export makes no network request.
 - [ ] **Toolbar changes.** Compare the baseline and candidate in a normal tab.
   The toolbar gap and height should match. Model the shorter viewport seen in
   the Home Screen app. Check that the candidate reduces the extra gap, keeps the

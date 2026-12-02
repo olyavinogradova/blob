@@ -2,13 +2,13 @@
 
 <img src="icons/icon-192.png" width="96" alt="Blob icon">
 
-Blob is the simplest game. You see a random blob — finish the picture to show what you see in it. 
+Blob is the simplest game. You see a random blob — finish the picture to show what you see in it. Shapes vary across five families, including twelve rounded profiles. A shape recipe is kept out of the next five rounds.
 
 ## How to play
 
 - Draw with the **brush**, fix things with the **eraser** — each has its own size.
 - Pick colours from the swatches; the palette changes with every new blob.
-- Tap **А** to show or hide a Russian drawing prompt. Longer words are split into syllables.
+- Tap **А** to show or hide a Russian drawing prompt, for example **са-мо-лёт**. The word appears above the canvas without moving or scaling your drawing, and stays out of saved pictures.
 - **New blob** ✦ (top right) generates a fresh blob, background and palette.
 - **Undo** ↶ takes back your last line.
 - **Screenshot** 📷 shows your picture without the toolbar. Tap **Save** to save or share it; on iPhone you can also long-press the image and choose **Add to Photos**.

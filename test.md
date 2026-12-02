@@ -26,11 +26,10 @@ and one landscape viewport.
   reload offline and draw. If the cache version changes, verify an existing
   browser profile gets the new build after reopening online and can then load
   that build offline.
-- [ ] **Word prompts.** At 320 px and iPhone 15 width, show and hide
-  `ве-ло-си-пед` without changing the canvas bitmap or Undo history.
-  Verify the word sits above the canvas in portrait and landscape, is absent
-  from saved artwork, and clears on New Blob. Check that the onboarding
-  bubble is suppressed only while a word is visible.
+- [ ] **Word prompts.** Toggle `ве-ло-си-пед` at 320 px, iPhone 15 width and
+  touch landscape. Compare canvas bounds, bitmap pixels and Undo history.
+  The word stays above the canvas and out of the PNG. New Blob hides the
+  word. Toggling temporarily hides onboarding without dismissing it.
 - [ ] **Shapes and local statistics.** Sample all twelve tuned profiles and
   check the five-shape history. Verify a skipped round and a drawing round
   appear in the export, while prompted rounds are excluded. Check that idle
@@ -52,6 +51,9 @@ and one landscape viewport.
   slider, and draw just above the toolbar. Rotate to landscape and back, then
   close and reopen Blob. Before closing, check that rotation preserves the
   scene and keeps all controls reachable and clear of the system gesture area.
+- [ ] **Toggle the word.** In Safari and the Home Screen app, draw a mark,
+  then tap **А** twice. The blob and mark should stay the same size and in
+  the same place. Repeat in landscape.
 - [ ] **Check iOS integration when affected.** For install or offline changes,
   test Add to Home Screen and one offline launch. For screenshot-saving changes,
   confirm the native share sheet or the long-press save path works.

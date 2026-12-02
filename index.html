@@ -47,7 +47,8 @@
   .drawing-area { flex:1 1 0; display:flex; flex-direction:column; min-width:0; min-height:0; }
   #canvas { flex:1 1 0; min-width:0; min-height:0; width:100%; object-fit:contain; touch-action:none; display:block; }
   .word-row { flex:none; padding:62px 12px 8px; text-align:center; }
-  .word-row[hidden] { display:none; }
+  /* Keep the same space for the word while hidden so the canvas stays put. */
+  .word-row[hidden] { display:block; visibility:hidden; }
   .word-label {
     display:inline-block; max-width:100%; padding:8px 16px; border-radius:24px;
     background:rgba(255,253,249,.95); color:var(--ink);
@@ -347,13 +348,11 @@ if ('serviceWorker' in navigator) {
     tall: ['ро-бот', 'ра-ке-та', 'па-ук', 'пи-рат', 'ди-но-завр']
   };
   var FAMILY_CUES = { classic: 'round', stretch: 'long', crescent: 'notch', hook: 'curve' };
-  var roundWord = '';
 
   function showWord(visible) {
     wordRow.hidden = !visible;
     wordBtn.setAttribute('aria-expanded', visible);
     wordBtn.setAttribute('aria-label', visible ? 'Скрыть слово' : 'Показать слово');
-    promptWord.textContent = visible ? roundWord : '';
     if (onboardingBubble) onboardingBubble.hidden = visible;
   }
 
@@ -630,6 +629,11 @@ if ('serviceWorker' in navigator) {
     var bgColor = palette.splice(bgIndex, 1)[0]; // leaves the paper colour out of the swatches only
     applyBackground(bgColor);
     buildSwatches(palette);
+
+    var shape = pickShape();
+    var family = shape.family;
+    roundStats = { recipe: shape.sig, started: false, prompted: false, milliseconds: 0, saved: null };
+    promptWord.textContent = pick(WORD_POOLS[shape.profile ? shape.profile.cue : FAMILY_CUES[family]]);
     sizeNewScene();
 
     // anchor point shared by every family: centred, slightly above centre
@@ -638,10 +642,6 @@ if ('serviceWorker' in navigator) {
     var R = Math.min(W, H) * (0.20 + Math.random() * 0.09);
     ctx.fillStyle = blobColor;
 
-    var shape = pickShape();
-    var family = shape.family;
-    roundStats = { recipe: shape.sig, started: false, prompted: false, milliseconds: 0, saved: null };
-    roundWord = pick(WORD_POOLS[shape.profile ? shape.profile.cue : FAMILY_CUES[family]]);
     var hs = shape.hs, sx = 1, sy = 1, tilt = 0;
 
     if (family === 'profile') {

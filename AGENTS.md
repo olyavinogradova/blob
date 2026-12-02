@@ -27,14 +27,15 @@ Key mechanisms inside `index.html`:
 crescent, hook, and twelve tuned rounded profiles.
 `rollShape()` builds the recipe and its perceptual signature, `pickShape()`
 enforces the 5-shape memory rule (details in design decision 1).
-- **Word prompts**: **А** reveals or hides one Russian word per scene, selected
-from a pool suited to the shape. The word is shown in a separate row above
-the canvas and omitted from saved artwork. The existing bitmap is fitted
-without cropping while the row is visible. The onboarding bubble is hidden
-temporarily and New Blob clears the word.
-- **Local statistics**: grouped free-draw counts and whole active seconds
-are kept in browser storage by recipe. The word button excludes a round from
-the study. `?stats=1` enables manual JSON export. No measurements are sent.
+- **Word prompts**: **А** toggles a Russian word chosen for each shape before
+the canvas is sized. Keep the row above the canvas in the layout while hidden
+so toggling preserves the bitmap, position, scale and pointer mapping. Preserve
+syllable breaks and `ё`. The word stays out of the PNG, temporarily hides
+onboarding and starts hidden on New Blob.
+- **Local statistics**: `blob.shapeStats.v1` stores counts and whole active
+seconds by recipe. Count only moving pointer intervals up to 250 ms, and
+exclude the entire round if a word was revealed, even after a partial save.
+`?stats=1` enables manual JSON export. Keep the data local and aggregate.
 - **Sizing**: the canvas fills the flex space next to the toolbar. On touch
 devices in landscape, the actions are on the left and the toolbar is on the
 right. `sizeNewScene()` measures the canvas box × `devicePixelRatio` (capped
@@ -185,8 +186,7 @@ output, never assume they track local repo state.
 
 Tested locally (browser, iPhone viewport): all drawing/eraser/undo/clamp/palette/
 screenshot behaviour, SW registration + offline reload, `/blob/` subpath hosting;
-four-family generator + 5-shape memory (40-tap stress test: 40/40 distinct,
-zero bound violations; 8-screen pairwise check: all different); dvh flex-column
+five-family generator with twelve tuned profiles and 5-shape memory; dvh flex-column
 layout round (canvas meets the toolbar, strokes clamp at the canvas edge,
 screenshot export excludes the toolbar); onboarding bubble round (first open shows it; six New
 blob taps and a resize leave the same single bubble in place; a toolbar tap

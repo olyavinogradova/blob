@@ -43,6 +43,9 @@ Verify that:
 - No unapproved analytics, tracking scripts, APIs, or remote scripts have been introduced.
 - External connections are expected, documented, and use HTTPS where appropriate.
 - There are no known unsafe script-injection paths or untrusted HTML rendering issues.
+- Word prompts come from built-in lists and render as plain text outside the saved artwork.
+- Shape statistics store only local aggregate counts and active time by recipe.
+  Confirm prompted rounds are excluded and `?stats=1` exports locally without network requests.
 
 Never treat an environment variable embedded in browser JavaScript as a secret.
 

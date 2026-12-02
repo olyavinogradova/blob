@@ -1,6 +1,6 @@
 // Blob service worker: offline support with a versioned cache.
 // Bump CACHE_VERSION to ship an update (the file change itself triggers the SW update).
-var CACHE_VERSION = 'v9';
+var CACHE_VERSION = 'v10';
 var CACHE_PREFIX = 'blob-cache-';
 var CACHE = CACHE_PREFIX + CACHE_VERSION;
 var CORE = ['./', './index.html', './manifest.json', './favicon.png'];

@@ -18,8 +18,10 @@
   /* Canvas and toolbar share a flex layout. Browser tabs use the dynamic
      viewport to track the space available as browser chrome changes. */
   body {
+    --top-clearance:max(env(safe-area-inset-top, 0px), var(--safari-edge-height, 0px));
     position:fixed; top:0; left:0; right:0;
     height:100%; height:100dvh; /* fallback for engines without dvh */
+    padding-top:var(--top-clearance);
     display:flex; flex-direction:column;
     background:var(--paper);
     font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -47,7 +49,7 @@
   /* top-right actions */
   .top-actions {
     position:fixed; top:0; right:0;
-    padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 0;
+    padding:calc(10px + var(--top-clearance)) calc(14px + env(safe-area-inset-right)) 0 0;
     display:flex; gap:10px;
   }
   .icon-btn {
@@ -845,7 +847,7 @@ if ('serviceWorker' in navigator) {
   function showOnboarding() {
     onboardingBubble = createBubble();
     onboardingBubble.lang = 'ru'; // the text is Russian; the page itself is English
-    onboardingBubble.style.top = 'calc(62px + env(safe-area-inset-top))'; // the slot under the top buttons
+    onboardingBubble.style.top = 'calc(62px + var(--top-clearance))'; // the slot under the top buttons
     document.body.appendChild(onboardingBubble);
   }
 

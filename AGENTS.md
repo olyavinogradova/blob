@@ -53,7 +53,7 @@ text (capped at 85% of its parent), centres itself, and its caller positions
 it (`style.top`). DOM only and `pointer-events:none` — never in the canvas,
 so never in a saved screenshot, and it never shrinks the drawing area.
 Shown once per device: on the first open only, in the slot under the top
-buttons (`calc(62px + env(safe-area-inset-top))`), removed for good by the
+buttons (`calc(62px + var(--top-clearance))`), removed for good by the
 first stroke (canvas `pointerdown`, any tool). Not tied to `newBlob()`.
 "First time" = `localStorage` key `blob.onboardingSeen`, written only at
 dismissal — no cookies, nothing sent anywhere; if storage is refused

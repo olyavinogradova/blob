@@ -6,8 +6,11 @@ Serve Blob locally under `/blob/` and run Playwright in Chromium. Use
 393 × 852 CSS px for iPhone 15, 390 × 844 for the existing project test size,
 and one landscape viewport.
 
-- [ ] **Layout.** A blob and seven swatches appear. Controls fit on-screen. The
-  canvas bottom meets the toolbar top within 1 CSS px before and after resizing.
+- [ ] **Layout and rotation.** A blob and seven swatches appear. On a touch
+  viewport the canvas meets the toolbar at the bottom in portrait and on the
+  right in landscape, with the action buttons on the left. Compare canvas
+  pixels, colors and tool settings through a portrait → landscape → portrait
+  rotation. Draw and use Undo in landscape and confirm both still work.
 - [ ] **Drawing controls.** Change color and brush size, draw just above the
   toolbar, erase part of the stroke, and tap Undo. Sample canvas pixels to check
   that each action works. Start a new blob and verify Undo cannot restore the
@@ -35,8 +38,8 @@ and one landscape viewport.
   bottom, with clear space above the home indicator.
 - [ ] **Check touch and relaunch.** Tap Brush, Eraser, and a swatch, drag the size
   slider, and draw just above the toolbar. Rotate to landscape and back, then
-  close and reopen Blob. The toolbar should stay reachable and clear of the
-  system gesture area.
+  close and reopen Blob. Before closing, check that rotation preserves the
+  scene and keeps all controls reachable and clear of the system gesture area.
 - [ ] **Check iOS integration when affected.** For install or offline changes,
   test Add to Home Screen and one offline launch. For screenshot-saving changes,
   confirm the native share sheet or the long-press save path works.

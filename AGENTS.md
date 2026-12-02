@@ -27,26 +27,20 @@ Key mechanisms inside `index.html`:
 wobble / stretch+tilt / crescent / hook — each with sub-species;
 `rollShape()` builds the recipe and its perceptual signature, `pickShape()`
 enforces the 5-shape memory rule (details in design decision 1).
-- **Sizing (rearchitected 2026-11-23)**: the body is a flex column sized to the
-dynamic viewport (`height:100dvh`, `100%` fallback); the canvas fills it above
-the toolbar, so canvas bottom === toolbar top structurally. `setup()` measures
-the canvas's real `getBoundingClientRect()` (never `innerHeight`, which
-disagreed with the fixed-position UI at launch and between browser/PWA modes)
-× `devicePixelRatio` (capped 3). A `ResizeObserver` on the canvas (debounced
-150 ms; `resize` event as fallback) re-fits and draws a fresh blob whenever
-the box genuinely changes — including the iOS launch transient that resize
-events miss in standalone. Still deliberate: the app must always fit the real
-screen; drawing preservation across size changes is NOT wanted.
-- `limitY` **= canvas bottom = toolbar top = hard canvas edge**: in the flex
-column the canvas element ends where the toolbar begins, so `limitY = H` —
-no measured offsets and no sanity floor (the old `max(rect.top, H*0.5)`
-floor was what let strokes paint below a misplaced toolbar). `clampPoint()`
-clamps stroke centres to `[r, W-r]` × `[r, limitY-r]`, so lines hug all
-edges at full thickness. Recomputed in `newBlob()`.
+- **Sizing**: the canvas fills the flex space next to the toolbar. On touch
+devices in landscape, the actions are on the left and the toolbar is on the
+right. `sizeNewScene()` measures the canvas box × `devicePixelRatio` (capped
+at 3) when a blob starts. The stored bitmap, palette, tools and Undo history
+survive viewport changes. CSS uses `object-fit:contain` to fit the artwork
+without cropping or stretching. A `ResizeObserver` ends any in-progress stroke
+when the drawing box changes size.
+- **Drawing boundaries**: `scenePoint()` maps screen coordinates to the fitted
+artwork. Strokes start inside the artwork, and `clampPoint()` keeps them within
+the bitmap, including when a pointer drag crosses the edge.
 - **Undo**: `toDataURL()` snapshot pushed on every `pointerdown` (cap 15);
 undo pops and redraws. Memory-only, cleared on `newBlob()`.
 - **Screenshot**: composes background colour + live canvas into a PNG cropped at
-`limitY` (toolbar strip excluded by design), shown in an overlay. Save goes
+  the scene's bitmap bounds (toolbar excluded), shown in an overlay. Save goes
 through `navigator.share({files})`; iOS 16+ may omit "Save to Photos" from the
 share sheet, so the overlay image supports long-press → "Add to Photos".
 Desktop fallback: plain download of `blob.png`.
@@ -128,7 +122,9 @@ cached best-effort. All paths relative — works under the Pages `/blob/` subpat
 
    order. There is deliberately NO Clear button (screenshot replaced it; New blob
      covers fresh starts).
-6. **No rotation special-casing**: size changes just re-fit + fresh blob.
+6. **Rotation preserves the scene**: keep the current blob, drawing, palette,
+   tool and Undo history. On a touch device, landscape places the actions left
+   and the drawing toolbar right.
 7. Title/name: **Blob** everywhere (manifest, apple metas, page title).
 8. **Onboarding bubble** (user-set 2026-11-24): soft cream (`#FFF8ED`) speech
 
@@ -178,9 +174,8 @@ Tested locally (browser, iPhone viewport): all drawing/eraser/undo/clamp/palette
 screenshot behaviour, SW registration + offline reload, `/blob/` subpath hosting;
 four-family generator + 5-shape memory (40-tap stress test: 40/40 distinct,
 zero bound violations; 8-screen pairwise check: all different); dvh flex-column
-layout round (canvas bottom === toolbar top at every tested size, strokes clamp
-at the canvas edge, resize/restore re-fits with a fresh blob, screenshot export
-dimensions unchanged); onboarding bubble round (first open shows it; six New
+layout round (canvas meets the toolbar, strokes clamp at the canvas edge,
+screenshot export excludes the toolbar); onboarding bubble round (first open shows it; six New
 blob taps and a resize leave the same single bubble in place; a toolbar tap
 does not dismiss it; the first stroke — brush or eraser, even one starting on
 the bubble — removes it and sets the flag; it stays gone across New blob, Undo

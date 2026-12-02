@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Blob">
 <meta name="theme-color" content="#F5EBDD">
 <title>Blob</title>
@@ -15,7 +15,7 @@
   :root { --paper:#faf6ef; --ink:#3a3733; }
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html, body { height:100%; overflow:hidden; overscroll-behavior:none; }
-  /* Canvas and toolbar share one flex column. Browser tabs use the dynamic
+  /* Canvas and toolbar share a flex layout. Browser tabs use the dynamic
      viewport to track the space available as browser chrome changes. */
   body {
     position:fixed; top:0; left:0; right:0;
@@ -28,7 +28,21 @@
   @media (display-mode: standalone) {
     body { bottom:0; height:auto; }
   }
-  #canvas { flex:1 1 auto; min-height:0; width:100%; touch-action:none; display:block; }
+  .safari-edge { display:none; }
+  @supports (-webkit-touch-callout:none) {
+    body { --safari-edge-height:8px; }
+    /* Fixed white edges provide a tint for iOS web chrome. */
+    .safari-edge {
+      position:fixed; left:0; right:0; height:var(--safari-edge-height);
+      background-color:#fff; pointer-events:none; z-index:20;
+    }
+    .safari-edge.top { display:block; top:0; }
+    @media (display-mode: browser) {
+      .safari-edge.bottom { display:block; bottom:0; }
+      .toolbar { --toolbar-edge-clearance:var(--safari-edge-height); }
+    }
+  }
+  #canvas { flex:1 1 0; min-width:0; min-height:0; width:100%; object-fit:contain; touch-action:none; display:block; }
 
   /* top-right actions */
   .top-actions {
@@ -52,14 +66,14 @@
      automatically: home-indicator zone in the installed PWA, zero above
      Safari's own toolbar in the browser */
   .toolbar {
-    margin:0 12px calc(6px + env(safe-area-inset-bottom));
+    margin:0 12px calc(6px + env(safe-area-inset-bottom) + var(--toolbar-edge-clearance, 0px));
     padding:12px 14px;
     border-radius:24px;
     background:rgba(255,253,249,.82);
     backdrop-filter:blur(16px) saturate(1.5); -webkit-backdrop-filter:blur(16px) saturate(1.5);
     border:1px solid rgba(255,255,255,.65);
     box-shadow:0 6px 30px rgba(58,55,51,.15);
-    display:flex; flex-direction:column; gap:10px;
+    display:flex; flex-direction:column; gap:10px; flex:none;
   }
   .row { display:flex; align-items:center; gap:12px; }
   .tools { display:flex; background:rgba(58,55,51,.08); border-radius:14px; padding:3px; flex:none; }
@@ -139,9 +153,32 @@
   }
   .shot-btn.ghost { background:rgba(58,55,51,.1); color:var(--ink); }
   .shot-hint { margin:0; text-align:center; font-size:12px; color:rgba(58,55,51,.6); }
+
+  @media (orientation: landscape) and (any-pointer: coarse) {
+    body { flex-direction:row; }
+    #canvas { width:0; height:100%; }
+    .top-actions {
+      position:static; order:-1; flex:none; flex-direction:column; align-self:center;
+      margin:0 10px 0 calc(10px + env(safe-area-inset-left)); padding:0;
+    }
+    .toolbar {
+      align-self:center; width:136px; padding:8px;
+      margin:0 calc(12px + env(safe-area-inset-right)) 0 0;
+      max-height:calc(100% - 24px - env(safe-area-inset-bottom) - var(--toolbar-edge-clearance, 0px));
+      overflow-y:auto;
+    }
+    .row { flex:none; flex-wrap:wrap; justify-content:center; gap:4px; }
+    .tools { margin-inline:6px; }
+    .size-preview { width:32px; height:28px; }
+    .swatches { display:grid; grid-template-columns:repeat(3, 1fr); justify-items:center; flex:none; row-gap:6px; }
+    .swatch { width:30px; height:30px; }
+    .shot-card { max-height:100%; overflow-y:auto; }
+  }
 </style>
 </head>
 <body>
+<div class="safari-edge top" aria-hidden="true"></div>
+<div class="safari-edge bottom" aria-hidden="true"></div>
 <canvas id="canvas"></canvas>
 
 <div class="top-actions">
@@ -214,25 +251,15 @@ if ('serviceWorker' in navigator) {
   var dpr = Math.min(window.devicePixelRatio || 1, 3);
   var W, H;
 
-  // Canvas always fits the real viewport. The CSS column sizes the canvas
-  // element; the bitmap is measured from the element's actual box. Whenever
-  // the box genuinely changes we re-fit and start fresh.
-  function setup() {
+  // A scene keeps its bitmap and coordinates until a new blob starts.
+  // The canvas element fits that bitmap into the available space.
+  function sizeNewScene() {
     var rect = canvas.getBoundingClientRect();
     W = Math.max(1, Math.round(rect.width));
     H = Math.max(1, Math.round(rect.height));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function refit() {
-    var rect = canvas.getBoundingClientRect();
-    var w = Math.max(1, Math.round(rect.width));
-    var h = Math.max(1, Math.round(rect.height));
-    if (w !== W || h !== H) {
-      setup();
-      newBlob();
-    }
   }
 
   // ---------- palettes ----------
@@ -259,7 +286,7 @@ if ('serviceWorker' in navigator) {
     document.body.style.background = bg;
     document.documentElement.style.setProperty('--paper', bg);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', bg);
+    if (meta) meta.setAttribute('content', CSS.supports('-webkit-touch-callout', 'none') ? '#FFFFFF' : bg);
   }
 
   // ---------- state ----------
@@ -473,10 +500,8 @@ if ('serviceWorker' in navigator) {
   }
 
   function newBlob() {
-    // the eraser may have left destination-out active; always paint normally here
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.clearRect(0, 0, W, H);
+    cancelStroke();
+    sceneGeneration++;
     undoStack.length = 0; // fresh scene, nothing to undo into
 
     // one random palette: one colour for the blob, one for the paper, the rest
@@ -488,6 +513,8 @@ if ('serviceWorker' in navigator) {
     var blobColor = palette[blobIndex];
     var bgColor = palette.splice(bgIndex, 1)[0]; // leaves the paper colour out of the swatches only
     applyBackground(bgColor);
+    buildSwatches(palette);
+    sizeNewScene();
 
     // anchor point shared by every family: centred, slightly above centre
     var cx = W / 2;
@@ -551,9 +578,6 @@ if ('serviceWorker' in navigator) {
 
     recentShapes.push(shape.sig); // remember: the next 5 shapes must differ from this one
     if (recentShapes.length > RECENT_MAX) recentShapes.shift();
-
-    buildSwatches(palette);
-    updateLimitY(); // toolbar geometry follows the viewport
   }
 
   // ---------- swatches ----------
@@ -585,12 +609,17 @@ if ('serviceWorker' in navigator) {
 
   function currentSize() { return sizes[tool]; }
 
-  // the canvas ends at the toolbar: strokes cannot go below its top edge.
-  // In the flex column the canvas bottom IS the toolbar top, so the canvas
-  // height itself is the limit.
-  var limitY = Infinity;
-  function updateLimitY() {
-    limitY = H;
+  // Map pointer coordinates through the same centered fit as object-fit.
+  function scenePoint(event) {
+    var rect = canvas.getBoundingClientRect();
+    var scale = Math.min(rect.width / canvas.width, rect.height / canvas.height);
+    if (!scale) return null;
+    var width = canvas.width * scale;
+    var height = canvas.height * scale;
+    return {
+      x: (event.clientX - rect.left - (rect.width - width) / 2) * W / width,
+      y: (event.clientY - rect.top - (rect.height - height) / 2) * H / height
+    };
   }
 
   // keep the brush fully on the canvas: when the finger leaves the edge,
@@ -599,13 +628,14 @@ if ('serviceWorker' in navigator) {
     var r = currentSize() / 2;
     return {
       x: Math.max(r, Math.min(p.x, W - r)),
-      y: Math.max(r, Math.min(p.y, limitY - r))
+      y: Math.max(r, Math.min(p.y, H - r))
     };
   }
 
   // ---------- undo (cancel last line) ----------
   var undoStack = [];
   var UNDO_MAX = 15;
+  var sceneGeneration = 0;
 
   function pushUndo() {
     undoStack.push(canvas.toDataURL());
@@ -615,8 +645,10 @@ if ('serviceWorker' in navigator) {
   function undoLast() {
     if (drawing || !undoStack.length) return;
     var url = undoStack.pop();
+    var generation = sceneGeneration;
     var img = new Image();
     img.onload = function () {
+      if (generation !== sceneGeneration) return;
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, W, H);
@@ -654,11 +686,13 @@ if ('serviceWorker' in navigator) {
 
   canvas.addEventListener('pointerdown', function (e) {
     if (activePointerId !== null) return; // ignore extra fingers
+    var p = scenePoint(e);
+    if (!p || p.x < 0 || p.x >= W || p.y < 0 || p.y >= H) return;
     activePointerId = e.pointerId;
     drawing = true;
     dismissOnboarding(); // the first stroke, with any tool, ends the onboarding for good
     pushUndo(); // snapshot before the stroke, so Undo cancels the whole line
-    last = clampPoint({ x: e.clientX, y: e.clientY });
+    last = clampPoint(p);
     prevMid = last;
     dot(last);
     if (canvas.setPointerCapture) {
@@ -667,17 +701,22 @@ if ('serviceWorker' in navigator) {
   });
   canvas.addEventListener('pointermove', function (e) {
     if (!drawing || e.pointerId !== activePointerId) return;
-    var p = clampPoint({ x: e.clientX, y: e.clientY });
+    var point = scenePoint(e);
+    if (!point) return;
+    var p = clampPoint(point);
     segment(last, p);
     last = p;
   });
-  function endStroke(e) {
-    if (e.pointerId !== activePointerId) return;
+  function cancelStroke() {
     drawing = false;
     activePointerId = null;
   }
+  function endStroke(e) {
+    if (e.pointerId === activePointerId) cancelStroke();
+  }
   canvas.addEventListener('pointerup', endStroke);
   canvas.addEventListener('pointercancel', endStroke);
+  canvas.addEventListener('lostpointercapture', endStroke);
   window.addEventListener('pointerup', endStroke);
   canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
@@ -720,14 +759,13 @@ if ('serviceWorker' in navigator) {
   var lastShotBlob = null;
 
   function makeShot() {
-    // picture is cropped at the toolbar: that strip is the canvas edge, not part of the artwork
     var out = document.createElement('canvas');
     out.width = canvas.width;
-    out.height = Math.max(1, Math.round(limitY * dpr));
+    out.height = canvas.height;
     var octx = out.getContext('2d');
     octx.fillStyle = currentBg;
     octx.fillRect(0, 0, out.width, out.height);
-    octx.drawImage(canvas, 0, 0); // anything below the crop simply falls outside
+    octx.drawImage(canvas, 0, 0);
     out.toBlob(function (blob) {
       lastShotBlob = blob;
       shotImage.src = URL.createObjectURL(blob);
@@ -820,23 +858,13 @@ if ('serviceWorker' in navigator) {
   }
 
   // ---------- go ----------
-  setup();
   newBlob();
   if (!onboardingSeen()) showOnboarding(); // first open on this device
-  var resizeTimer = null;
-  function refitSoon() {
-    clearTimeout(resizeTimer);
-    resizeTimer = setTimeout(refit, 150); // settle first, then re-fit once
-  }
   if (window.ResizeObserver) {
-    // fires whenever the canvas box truly changes — dvh updates, toolbar
-    // collapse, rotation — including the iOS launch transient that window
-    // resize events miss in standalone mode
-    new ResizeObserver(refitSoon).observe(canvas);
+    new ResizeObserver(cancelStroke).observe(canvas);
   } else {
-    window.addEventListener('resize', refitSoon);
+    window.addEventListener('resize', cancelStroke);
   }
-  window.addEventListener('load', refit);
 })();
 </script>
 </body>

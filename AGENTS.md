@@ -37,10 +37,11 @@ when the drawing box changes size.
 - **Drawing boundaries**: `scenePoint()` maps screen coordinates to the fitted
 artwork. Strokes start inside the artwork, and `clampPoint()` keeps them within
 the bitmap, including when a pointer drag crosses the edge.
-- **Undo**: `toDataURL()` snapshot pushed on every `pointerdown` (cap 15);
-undo pops and redraws. Memory-only, cleared on `newBlob()`.
+- **Undo**: `toDataURL()` snapshot pushed at the start of each stroke (cap 15).
+Undo restores snapshots in order. A new stroke or blob cancels pending restores.
+Memory-only, cleared on `newBlob()`.
 - **Screenshot**: composes background colour + live canvas into a PNG cropped at
-  the scene's bitmap bounds (toolbar excluded), shown in an overlay. Save goes
+  the scene's bitmap bounds (toolbar excluded), shown in a modal dialog. Save goes
 through `navigator.share({files})`; iOS 16+ may omit "Save to Photos" from the
 share sheet, so the overlay image supports long-press → "Add to Photos".
 Desktop fallback: plain download of `blob.png`.
@@ -101,7 +102,7 @@ cached best-effort. All paths relative — works under the Pages `/blob/` subpat
    Midnight Cinema, Paper & Ink, Neon Lagoon — added 2026-11-23 at the user's
      request) — constants at the top of the script. Per blob:
      random palette, random distinct colour for the blob, random distinct colour
-     for the background (body bg + `--paper` + `theme-color` meta update); the
+     for the background (body via `--paper` + `theme-color` meta update); the
      remaining seven — **including the blob's own colour** (user rule 2026-11-23:
      "add blob colour to the palette") — become the swatches; default selection =
      first swatch.
@@ -195,10 +196,9 @@ there; the pill sits just above it.
 exists in the overlay.
 - If the blob looks wrong in PWA mode, suspect a stale service worker before
 suspecting the code.
-- Hook/puff placement uses fractions of the drawable height (top `H*0.12`,
-bottom `H*0.62`, puff `H-270`). Since the 2026-11-23 layout round, `H`
-excludes the toolbar entirely, so hooks and puffs stay inside the canvas by
-construction — the old landscape overlap concern is gone.
+- Hook placement uses fractions of the drawable height (top `H*0.12`,
+bottom `H*0.62`). Detached puffs are bounded by their radius and the actual
+canvas dimensions so they fit even on short landscape canvases.
 - **Onboarding bubble vs. tall blobs (open design question, 2026-11-24).** At
 390×844 in the browser the bubble never meets the blob (0 of 120 sampled). In
 the installed app there is less height under the notch insets: the card

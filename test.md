@@ -12,13 +12,16 @@ and one landscape viewport.
   pixels, colors and tool settings through a portrait → landscape → portrait
   rotation. Draw and use Undo in landscape and confirm both still work.
 - [ ] **Drawing controls.** Change color and brush size, draw just above the
-  toolbar, erase part of the stroke, and tap Undo. Sample canvas pixels to check
-  that each action works. Start a new blob and verify Undo cannot restore the
-  previous drawing.
+  toolbar, erase part of the stroke, and tap Undo. Sample canvas pixels at
+  the release point of a quick stroke. Verify rapid Undo taps restore strokes
+  in order and a pending Undo cannot overwrite a new stroke or blob. Check
+  that keyboard input cannot select a swatch in eraser mode.
 - [ ] **Screenshot and onboarding.** Open and close the screenshot preview.
-  Verify the PNG contains the artwork and excludes the controls. In a fresh
-  browser profile, the onboarding bubble appears, disappears on the first
-  stroke, and stays dismissed after reload.
+  Verify the PNG contains the artwork and excludes the controls. Resize to a
+  short landscape viewport while the preview is open. Verify Close stays
+  visible, Tab keeps focus in the preview, and Escape closes it and restores
+  focus to Screenshot. In a fresh browser profile, verify the onboarding bubble
+  disappears on the first stroke and stays dismissed after reload.
 - [ ] **Offline and updates.** Wait for the service worker to take control, then
   reload offline and draw. If the cache version changes, verify an existing
   browser profile gets the new build after reopening online and can then load

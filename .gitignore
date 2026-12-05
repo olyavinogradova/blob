@@ -6,6 +6,7 @@
 # The public Blob site
 !/.gitignore
 !/index.html
+!/words.js
 !/manifest.json
 !/sw.js
 !/README.md

@@ -26,9 +26,18 @@ Just open `index.html` in a browser, or serve the folder:
 python3 -m http.server 8123
 ```
 
+## Edit the word list
+
+Open [`words.js`](words.js) to see all Russian drawing prompts. Each group
+matches a shape cue. Add or remove quoted lines, keeping the commas and any
+syllable breaks you want players to see. Some words appear in several groups.
+To remove one entirely, delete every occurrence. Empty groups draw from the
+remaining words. An empty list disables the **А** button. Once the file is
+live, reload the game online to pick up edits.
+
 ## Tech
 
-One self-contained HTML file — no frameworks, no dependencies, no backend.
+Static HTML and JavaScript with no frameworks, dependencies, or backend.
 
 ## Local shape statistics
 

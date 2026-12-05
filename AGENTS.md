@@ -11,8 +11,8 @@ appears, you finish the picture with a brush and eraser.
 
 ## Architecture
 
-Single self-contained `index.html` (inline CSS + JS in an IIFE) — **no frameworks,
-no dependencies, no backend**. Plus `manifest.json`, `sw.js`, `favicon.png`,
+`index.html` (inline CSS + JS in an IIFE) and `words.js` (prompt data) —
+**no frameworks, no dependencies, no backend**. Plus `manifest.json`, `sw.js`, `favicon.png`,
 `icons/` (192 / 512 / apple-touch / maskable — the user's own artwork).
 
 Key mechanisms inside `index.html`:
@@ -70,9 +70,11 @@ dismissal — no cookies, nothing sent anywhere; if storage is refused
 (private mode) the bubble simply shows again next time.
 - **Service worker** (`sw.js`): versioned cache (`blob-cache-<CACHE_VERSION>`),
 network-first for navigations (deployed updates arrive on next online load),
-cache-first for same-origin assets, old caches deleted on activation, icons
+  revalidation for `words.js` with an offline fallback, cache-first for other
+  same-origin assets, old caches deleted on activation, icons
 cached best-effort. All paths relative — works under the Pages `/blob/` subpath.
 **Bump** `CACHE_VERSION` **for every game change** so installed PWAs update.
+Edits limited to prompt data in `words.js` are revalidated on an online reload.
 
 ## Design decisions (user-set — do not quietly change)
 

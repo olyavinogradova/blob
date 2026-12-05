@@ -1,9 +1,10 @@
 // Blob service worker: offline support with a versioned cache.
 // Bump CACHE_VERSION to ship an update (the file change itself triggers the SW update).
-var CACHE_VERSION = 'v13';
+var CACHE_VERSION = 'v14';
 var CACHE_PREFIX = 'blob-cache-';
 var CACHE = CACHE_PREFIX + CACHE_VERSION;
-var CORE = ['./', './index.html', './manifest.json', './favicon.png'];
+var CORE = ['./', './index.html', './manifest.json', './favicon.png', './words.js'];
+var WORDS_URL = new URL('./words.js', self.location.href).href;
 var OPTIONAL = ['./icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', function (event) {
@@ -46,17 +47,20 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // cache first for same-origin assets, filling the cache as they are used
+  // Revalidate words online so editing the list alone is enough to update it.
+  var isWordList = req.url === WORDS_URL;
   event.respondWith((async function () {
     var cache = await caches.open(CACHE);
     var hit = await cache.match(req);
-    if (hit) return hit;
+    if (hit && !isWordList) return hit;
     try {
-      var res = await fetch(req);
-      if (res.ok && res.type === 'basic') cache.put(req, res.clone());
-      return res;
+      var res = await (isWordList ? fetch(req, { cache: 'no-cache' }) : fetch(req));
+      if (res.ok && res.type === 'basic') {
+        await cache.put(req, res.clone()).catch(function () {});
+      }
+      return res.ok ? res : hit || res;
     } catch (err) {
-      return Response.error();
+      return hit || Response.error();
     }
   })());
 });

@@ -292,6 +292,7 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
+<script src="./words.js"></script>
 <script>
 (function () {
   'use strict';
@@ -359,15 +360,10 @@ if ('serviceWorker' in navigator) {
   var promptWord = document.getElementById('promptWord');
   var statsExport = document.getElementById('statsExport');
 
-  var WORD_POOLS = {
-    wing: ['пти-ца', 'со-ва', 'са-мо-лёт', 'вер-то-лёт', 'дра-кон'],
-    long: ['ко-рабль', 'ра-ке-та', 'па-ро-воз', 'а-ку-ла', 'ко-ме-та', 'ве-ло-си-пед'],
-    round: ['кот', 'пёс', 'ёж', 'со-ва', 'па-ук'],
-    notch: ['слон', 'ко-рабль', 'ко-ро-на', 'пи-рат', 'а-ку-ла'],
-    curve: ['слон', 'ли-са', 'дра-кон', 'ди-но-завр', 'ко-ме-та'],
-    tall: ['ро-бот', 'ра-ке-та', 'па-ук', 'пи-рат', 'ди-но-завр']
-  };
+  var wordPools = window.BLOB_WORD_POOLS || {};
+  var allWords = Array.from(new Set(Object.values(wordPools).flat()));
   var FAMILY_CUES = { classic: 'round', stretch: 'long', crescent: 'notch', hook: 'curve' };
+  wordBtn.disabled = allWords.length === 0;
 
   function showWord(visible) {
     wordRow.hidden = !visible;
@@ -653,7 +649,8 @@ if ('serviceWorker' in navigator) {
     var shape = pickShape();
     var family = shape.family;
     roundStats = { recipe: shape.sig, started: false, prompted: false, milliseconds: 0, saved: null };
-    promptWord.textContent = pick(WORD_POOLS[shape.profile ? shape.profile.cue : FAMILY_CUES[family]]);
+    var words = wordPools[shape.profile ? shape.profile.cue : FAMILY_CUES[family]];
+    promptWord.textContent = pick(words && words.length ? words : allWords) || '';
     sizeNewScene();
 
     // anchor point shared by every family: centred, slightly above centre
